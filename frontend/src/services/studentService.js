@@ -3,12 +3,17 @@ import { getToken } from './authService';
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 // Helper to get headers with token
-const getHeaders = () => {
+const getHeaders = (isFormData = false) => {
   const token = getToken();
-  return {
-    'Content-Type': 'application/json',
+  const headers = {
     ...(token ? { 'Authorization': `Bearer ${token}` } : {})
   };
+  
+  if (!isFormData) {
+    headers['Content-Type'] = 'application/json';
+  }
+  
+  return headers;
 };
 
 // Helper for error handling
@@ -43,19 +48,23 @@ export const getStudentById = async (id) => {
 };
 
 export const createStudent = async (studentData) => {
+  const isFormData = studentData instanceof FormData;
+  
   const response = await fetch(`${BASE_URL}/students`, {
     method: 'POST',
-    headers: getHeaders(),
-    body: JSON.stringify(studentData),
+    headers: getHeaders(isFormData),
+    body: isFormData ? studentData : JSON.stringify(studentData),
   });
   return await handleResponse(response);
 };
 
 export const updateStudent = async (id, studentData) => {
+  const isFormData = studentData instanceof FormData;
+
   const response = await fetch(`${BASE_URL}/students/${id}`, {
     method: 'PUT',
-    headers: getHeaders(),
-    body: JSON.stringify(studentData),
+    headers: getHeaders(isFormData),
+    body: isFormData ? studentData : JSON.stringify(studentData),
   });
   return await handleResponse(response);
 };

@@ -4,6 +4,7 @@ import { PlusCircle, Search } from 'lucide-react';
 import { getStudents, deleteStudent } from '../services/studentService';
 import StudentCard from '../features/students/StudentCard';
 import Button from '../components/ui/Button';
+import { io } from 'socket.io-client';
 
 const Dashboard = () => {
   // Concept: useState - Holding local states for UI to react to
@@ -15,6 +16,11 @@ const Dashboard = () => {
 
   // Concept: useEffect - Lifecycle hook simulating component mount data fetching
   useEffect(() => {
+    // Connect to WebSocket server
+    const socket = io(import.meta.env.VITE_API_BASE_URL.replace('/api', ''), {
+      transports: ['websocket']
+    });
+
     const fetchStudents = async () => {
       try {
         setIsLoading(true);
@@ -29,6 +35,23 @@ const Dashboard = () => {
     };
 
     fetchStudents();
+
+    // Socket Event Listeners
+    socket.on('student:created', (newStudent) => {
+      setStudents(prev => [newStudent, ...prev]);
+    });
+
+    socket.on('student:updated', (updatedStudent) => {
+      setStudents(prev => prev.map(s => s.id === updatedStudent.id ? updatedStudent : s));
+    });
+
+    socket.on('student:deleted', (deletedId) => {
+      setStudents(prev => prev.filter(s => s.id !== deletedId));
+    });
+
+    return () => {
+      socket.disconnect();
+    };
   }, []); // Empty dependency array ensures this only fires once on load
 
   const handleDelete = async (id) => {

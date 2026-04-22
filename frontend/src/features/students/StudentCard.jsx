@@ -8,8 +8,14 @@ const StudentCard = ({ student, onDelete, isDeleting }) => {
     <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-md transition-shadow">
       <div className="p-5">
         <div className="flex items-center gap-3 mb-4">
-          <div className="h-10 w-10 flex items-center justify-center bg-primary-100 text-primary-600 rounded-full font-bold text-lg">
-            {student.name.charAt(0)}
+          <div className="h-10 w-10 overflow-hidden bg-primary-100 text-primary-600 rounded-full font-bold text-lg border border-primary-200">
+            {student.imageUrl ? (
+              <img src={student.imageUrl} alt={student.name} className="h-full w-full object-cover" />
+            ) : (
+              <div className="h-full w-full flex items-center justify-center">
+                {student.name.charAt(0)}
+              </div>
+            )}
           </div>
           <div>
             <h3 className="font-semibold text-slate-900 truncate">{student.name}</h3>

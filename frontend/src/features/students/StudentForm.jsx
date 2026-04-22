@@ -7,6 +7,8 @@ const StudentForm = ({ initialData, onSubmit, isSubmitting }) => {
     age: '',
     course: ''
   });
+  const [image, setImage] = useState(null);
+  const [preview, setPreview] = useState(null);
   const [errors, setErrors] = useState({});
 
   // Closure: Populating form if editing
@@ -17,6 +19,9 @@ const StudentForm = ({ initialData, onSubmit, isSubmitting }) => {
         age: initialData.age || '',
         course: initialData.course || ''
       });
+      if (initialData.imageUrl) {
+        setPreview(initialData.imageUrl);
+      }
     }
   }, [initialData]);
 
@@ -26,6 +31,14 @@ const StudentForm = ({ initialData, onSubmit, isSubmitting }) => {
     // Clear error when user types
     if (errors[name]) {
       setErrors(prev => ({ ...prev, [name]: null }));
+    }
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setImage(file);
+      setPreview(URL.createObjectURL(file));
     }
   };
 
@@ -47,11 +60,16 @@ const StudentForm = ({ initialData, onSubmit, isSubmitting }) => {
       return;
     }
     
-    // Pass formatted data up
-    onSubmit({
-      ...formData,
-      age: Number(formData.age)
-    });
+    // Create FormData for multipart/form-data upload
+    const data = new FormData();
+    data.append('name', formData.name);
+    data.append('age', formData.age);
+    data.append('course', formData.course);
+    if (image) {
+      data.append('image', image);
+    }
+    
+    onSubmit(data);
   };
 
   return (
@@ -97,6 +115,26 @@ const StudentForm = ({ initialData, onSubmit, isSubmitting }) => {
             placeholder="e.g. Computer Science"
           />
           {errors.course && <p className="mt-1 text-sm text-red-600">{errors.course}</p>}
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-slate-700 mb-2">Profile Image</label>
+          <div className="flex items-center gap-4">
+            {preview && (
+              <div className="relative h-20 w-20 rounded-lg overflow-hidden border border-slate-200">
+                <img src={preview} alt="Preview" className="h-full w-full object-cover" />
+              </div>
+            )}
+            <label className="flex-1">
+              <span className="sr-only">Choose profile photo</span>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleFileChange}
+                className="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100 transition-all cursor-pointer"
+              />
+            </label>
+          </div>
         </div>
       </div>
 
